@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,15 +8,20 @@ import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-wardrobe',
+  standalone: true,
   imports: [CommonModule, RouterModule, ReactiveFormsModule],
   templateUrl: './wardrobe.html',
   styleUrl: './wardrobe.css',
 })
 export class Wardrobe {
+  private router = inject(Router);
+  private wardrobeService = inject(WardrobeService);
+  private toastService = inject(ToastService);
+
   selectedCategory = signal<string>('All');
   isUploading = signal(false);
   isLoading = signal(false);
-  allWardrobeItems = signal<WardrobeItem[]>([]); // Store all items for client-side filtering
+  allWardrobeItems = signal<WardrobeItem[]>([]);
   wardrobeItems = signal<WardrobeItem[]>([]);
   showUploadModal = signal(false);
   selectedFile = signal<File | null>(null);
@@ -43,11 +48,7 @@ export class Wardrobe {
     notes: new FormControl('')
   });
 
-  constructor(
-    private router: Router,
-    private wardrobeService: WardrobeService,
-    private toastService: ToastService
-  ) {
+  constructor() {
     this.loadItems();
   }
 
@@ -55,7 +56,6 @@ export class Wardrobe {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    // Only fetch from API if we don't have items yet
     this.wardrobeService.getAll().subscribe({
       next: (items) => {
         this.allWardrobeItems.set(items);
@@ -87,7 +87,6 @@ export class Wardrobe {
     if (file) {
       this.selectedFile.set(file);
 
-      // Create image preview
       const reader = new FileReader();
       reader.onload = (e: any) => {
         this.imagePreview.set(e.target.result);
@@ -128,7 +127,6 @@ export class Wardrobe {
       this.wardrobeService.uploadItem(formData).subscribe({
         next: (item) => {
           console.log('Item uploaded successfully:', item);
-          // Add new item to the list without reloading
           this.allWardrobeItems.set([...this.allWardrobeItems(), item]);
           this.applyClientSideFilter();
 
@@ -156,7 +154,6 @@ export class Wardrobe {
 
   filterByCategory(category: string): void {
     this.selectedCategory.set(category);
-    // Use client-side filtering instead of API call
     this.applyClientSideFilter();
   }
 
@@ -167,7 +164,6 @@ export class Wardrobe {
   toggleFavorite(id: number): void {
     this.wardrobeService.toggleFavorite(id).subscribe({
       next: () => {
-        // Update locally without API call
         const allItems = this.allWardrobeItems();
         const updatedItems = allItems.map(item =>
           item.id === id ? { ...item, isFavorite: !item.isFavorite } : item
@@ -194,7 +190,6 @@ export class Wardrobe {
     if (confirm('Are you sure you want to delete this item?')) {
       this.wardrobeService.deleteItem(id).subscribe({
         next: () => {
-          // Remove from local state without reloading
           this.allWardrobeItems.set(this.allWardrobeItems().filter(item => item.id !== id));
           this.applyClientSideFilter();
           this.toastService.success('Item deleted successfully');

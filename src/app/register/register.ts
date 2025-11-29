@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -8,11 +8,16 @@ import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-register',
+  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './register.html',
   styleUrl: './register.css',
 })
 export class Register {
+  private router = inject(Router);
+  private authService = inject(AuthService);
+  private toastService = inject(ToastService);
+
   showPassword = signal(false);
   showConfirmPassword = signal(false);
   isLoading = signal(false);
@@ -30,12 +35,6 @@ export class Register {
     agreedToTerms: new FormControl(false, [Validators.requiredTrue])
   });
 
-  constructor(
-    private router: Router,
-    private authService: AuthService,
-    private toastService: ToastService
-  ) {}
-
   togglePasswordVisibility(): void {
     this.showPassword.set(!this.showPassword());
   }
@@ -46,7 +45,6 @@ export class Register {
 
   onSubmit(): void {
     if (this.registerForm.valid) {
-      // Check if passwords match
       if (this.password?.value !== this.confirmPassword?.value) {
         this.confirmPassword?.setErrors({ mismatch: true });
         return;

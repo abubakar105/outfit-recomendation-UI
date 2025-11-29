@@ -5,6 +5,7 @@ import { ToastComponent } from './shared/toast.component';
 
 @Component({
   selector: 'app-root',
+  standalone: true,
   imports: [RouterOutlet, LoadingSpinner, ToastComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'

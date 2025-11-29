@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -7,11 +7,16 @@ import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-preferences',
+  standalone: true,
   imports: [CommonModule, RouterModule, ReactiveFormsModule],
   templateUrl: './preferences.html',
   styleUrl: './preferences.css',
 })
 export class Preferences {
+  private router = inject(Router);
+  private preferencesService = inject(PreferencesService);
+  private toastService = inject(ToastService);
+
   isSaving = signal(false);
   isLoading = signal(false);
   errorMessage = signal('');
@@ -57,11 +62,7 @@ export class Preferences {
 
   lifestyles = ['Active', 'Corporate', 'Creative', 'Casual', 'Student', 'Professional'];
 
-  constructor(
-    private router: Router,
-    private preferencesService: PreferencesService,
-    private toastService: ToastService
-  ) {
+  constructor() {
     this.loadPreferences();
   }
 
@@ -73,7 +74,6 @@ export class Preferences {
         console.log('Loaded preferences:', prefs);
         this.hasExistingPreferences.set(true);
 
-        // Parse JSON arrays if they exist
         this.preferencesForm.patchValue({
           favoriteColors: prefs.favoriteColors || '',
           avoidColors: prefs.avoidColors || '',
@@ -98,7 +98,6 @@ export class Preferences {
       },
       error: (error) => {
         console.error('Error loading preferences:', error);
-        // If 404, user doesn't have preferences yet - that's ok
         if (error.status !== 404) {
           this.errorMessage.set('Failed to load preferences');
           this.toastService.error('Failed to load preferences');
@@ -145,7 +144,6 @@ export class Preferences {
         this.hasExistingPreferences.set(true);
         this.isSaving.set(false);
 
-        // Clear success message after 3 seconds
         setTimeout(() => this.successMessage.set(''), 3000);
       },
       error: (error) => {

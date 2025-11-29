@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -7,11 +7,16 @@ import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-login',
+  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
 export class Login {
+  private router = inject(Router);
+  private authService = inject(AuthService);
+  private toastService = inject(ToastService);
+
   showPassword = signal(false);
   isLoading = signal(false);
   errorMessage = signal('');
@@ -21,12 +26,6 @@ export class Login {
     password: new FormControl('', [Validators.required, Validators.minLength(6)]),
     rememberMe: new FormControl(false)
   });
-
-  constructor(
-    private router: Router,
-    private authService: AuthService,
-    private toastService: ToastService
-  ) {}
 
   togglePasswordVisibility(): void {
     this.showPassword.set(!this.showPassword());

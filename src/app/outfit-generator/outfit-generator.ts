@@ -7,6 +7,7 @@ import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-outfit-generator',
+  standalone: true,
   imports: [CommonModule, RouterModule, ReactiveFormsModule],
   templateUrl: './outfit-generator.html',
   styleUrl: './outfit-generator.css',
